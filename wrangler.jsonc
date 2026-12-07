@@ -9,5 +9,5 @@
   ],
   "d1_databases": [{ "binding": "DB", "database_name": "matbakhi", "database_id": "406c5b58-b3f3-4d04-a562-2cc3b6ce3005" }],
   "ai": { "binding": "AI" },
-  "vars": { "ACCESS_TEAM_DOMAIN": "", "ACCESS_AUD": "" }
+  "vars": { "ACCESS_TEAM_DOMAIN": "young-hill-c2dd.cloudflareaccess.com", "ACCESS_AUD": "7646992cf533b85c24ced1bd259ad69e8d8185442d07c5d82a6b8770b3d035f3" }
 }

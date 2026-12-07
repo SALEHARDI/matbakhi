@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-title" content="مطبخي">
 <meta name="theme-color" content="#1d5638">
 <title>مطبخي الصحي</title>
-<link rel="manifest" href="manifest.json">
+<link rel="manifest" href="manifest.json" crossorigin="use-credentials">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -131,28 +131,10 @@ nav.tabs{position:fixed;inset-inline:0;bottom:0;z-index:20;background:var(--bg);
 @media(max-width:600px){.hero{grid-template-columns:minmax(0,140px) minmax(0,1fr);gap:14px}.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}.tools{grid-template-columns:minmax(0,1fr)}}
 @media(min-width:900px){.fab{left:max(24px,calc(50vw - 460px))}}
 .noai .needai{display:none!important}
-#auth{position:fixed;inset:0;z-index:70;background:var(--herb);color:#fff;display:none;place-items:center;padding:24px max(6vw,20px) calc(24px + env(safe-area-inset-bottom))}
-#auth.on{display:grid}
-#auth form{width:100%;max-width:380px;display:grid;gap:12px}
-#auth h1{font-size:34px;margin-bottom:4px}
-#auth .in{background:#fff;color:#18211b;border:0}
-#auth .btn{border:0;font-weight:600}
-#auth .pri{background:var(--C);color:#2a1d00}
-#auth .lnk{background:none;color:#fff;text-decoration:underline;min-height:40px}
-#auth .msg{min-height:22px;font-size:14px;color:#ffe1a6}
 </style>
-<script src="config.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+
 </head>
 <body>
-<div id="auth" class="on"><form id="authF" novalidate>
-  <h1>مطبخي الصحي</h1><p style="margin:0 0 8px;opacity:.9">سجّل دخولك عشان توصل لوصفاتك وتتبعك من أي جهاز.</p>
-  <input class="in" id="aE" type="email" autocomplete="email" placeholder="الإيميل" dir="ltr">
-  <input class="in" id="aP" type="password" autocomplete="current-password" placeholder="كلمة المرور" dir="ltr">
-  <button class="btn pri" id="aGo">دخول</button>
-  <button type="button" class="btn lnk" id="aSw">ما عندك حساب؟ سوّ حساب جديد</button>
-  <div class="msg" id="aMsg"></div>
-</form></div>
 <header class="top">
   <div class="bar">
     <h1>مطبخي الصحي</h1>
@@ -240,7 +222,7 @@ nav.tabs{position:fixed;inset-inline:0;bottom:0;z-index:20;background:var(--bg);
     </div>
     <button class="btn" id="saveGoal" style="margin-top:10px">احفظ الهدف</button>
   </div>
-  <div class="card"><div class="hd"><h2>حسابي</h2><button class="btn sm" id="logout">تسجيل خروج</button></div><p class="note" id="who"></p></div>
+  <div class="card"><div class="hd"><h2>حسابي</h2><a class="btn sm" id="logout" href="/cdn-cgi/access/logout" style="text-decoration:none;display:inline-flex;align-items:center">تسجيل خروج</a></div><p class="note" id="who"></p></div>
   <div class="card">
     <h2>قاعدة البيانات</h2>
     <p class="note" id="dbInfo"></p>
@@ -348,21 +330,19 @@ const errMsg=e=>e&&e.code==='rate_limited'?'كثرت الطلبات، انتظر
 
 /* ---------- التخزين: سحابي خاص بك، أو محلي احتياطي ---------- */
 const S={goal:{k:2000,p:140,c:200,f:65},body:null,foods:[],recipes:{},days:{}};
-const CFG=window.CONFIG||{};
-let SB=null,USER=null,AI=null,curDay=today(),view='today';
-const lsKey=()=>'matbakhi_'+(USER?USER.id:'x');
+let USER=null,AI=null,curDay=today(),view='today';
+const lsKey=()=>'matbakhi_'+(USER?USER.email:'x');
 function loadLocal(){try{const j=JSON.parse(localStorage.getItem(lsKey())||'null');if(j)Object.assign(S,j)}catch(e){}}
 function saveLocal(){try{localStorage.setItem(lsKey(),JSON.stringify(S))}catch(e){}}
+const api=async(path,opt={})=>{const r=await fetch('/api/'+path,{credentials:'same-origin',headers:{'content-type':'application/json'},...opt});
+  if(!r.ok){let m='';try{m=(await r.json()).error}catch(e){}throw{status:r.status,message:m||'تعذّر الاتصال'}}return r.json()};
 const chains={};
 function put(key,obj){
-  saveLocal();if(!SB||!USER)return;const uid=USER.id;
-  chains[key]=(chains[key]||Promise.resolve()).then(async()=>{
-    const {error}=obj?await SB.from('kv').upsert({user_id:uid,key,data:obj,updated_at:new Date().toISOString()})
-                     :await SB.from('kv').delete().eq('user_id',uid).eq('key',key);
-    if(error)throw error}).catch(()=>toast('تعذّر الحفظ، تأكد من الاتصال'));
+  saveLocal();if(!USER)return;
+  chains[key]=(chains[key]||Promise.resolve()).then(()=>obj?api('kv',{method:'PUT',body:JSON.stringify({key,data:obj})}):api('kv?key='+encodeURIComponent(key),{method:'DELETE'}))
+    .catch(()=>toast('تعذّر الحفظ، تأكد من الاتصال أو حدّث الصفحة'));
 }
-async function pull(){if(!SB||!USER)return;const {data,error}=await SB.from('kv').select('key,data');
-  if(error){toast('تعذّر تحميل بياناتك');return}
+async function pull(){if(!USER)return;let data;try{data=await api('kv')}catch(e){toast('تعذّر تحميل بياناتك، حدّث الصفحة');return}
   const R={},D={};let F=[];
   for(const row of data){const id=row.key,x=row.data||{};if(id==='profile'){if(x.goal)S.goal=x.goal;S.body=x.body||null}else if(id==='foods')F=x.list||[];else if(id.startsWith('r_'))R[id]=x;else if(id.startsWith('d_'))D[id.slice(2)]=x.items||[]}
   S.recipes=R;S.days=D;S.foods=F;saveLocal();fillGoal();fillBody();tdee();render()}
@@ -635,40 +615,22 @@ $('#rlist').onclick=e=>{const c=e.target.closest('[data-r]');if(c)return openRec
   if(e.target.id==='seed'){let t=Date.now();for(const s of STARTERS){const ings=s.ings.map(([n,g])=>ingFrom(n,g)).filter(Boolean);saveRecipe({id:newId(),name:s.name,serv:s.serv,min:s.min,tool:s.tool,alt:s.alt,steps:s.steps,ings,ts:t--})}toast('انضافت ٤ وصفات')}};
 addEventListener('keydown',e=>{if(e.key==='Escape'){close(2);close(1)}});
 
-/* ---------- الذكاء (عبر دالة Supabase اسمها chef) ---------- */
+/* ---------- الذكاء (Cloudflare Workers AI عبر /api/ai) ---------- */
 const b64=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(b)});
-function makeAI(){if(!CFG.AI_ENABLED||!SB)return null;
+function makeAI(){
   const call=async(messages,images)=>{const imgs=images?await Promise.all(images.map(b64)):[];
-    const {data,error}=await SB.functions.invoke('chef',{body:{messages,images:imgs}});
-    if(error)throw{message:'تعذّر الاتصال بالمساعد'};if(data&&data.error)throw{message:data.error};return(data&&data.text)||''};
+    const d=await api('ai',{method:'POST',body:JSON.stringify({messages,images:imgs})});return d.text||''};
   const f=async(input,opts={})=>{const msgs=typeof input==='string'?[{role:'user',content:input}]:input;const text=await call(msgs,opts.images);if(opts.onText)opts.onText({text});return{text}};
   f.json=async(prompt,opts={})=>{const {text}=await f(prompt+'\n\nأعد JSON صالح فقط، بدون أي كلام قبله أو بعده.',opts);const m=text.match(/\{[\s\S]*\}/);
     if(!m)throw{message:'الرد ما كان واضح، جرّب مرة ثانية'};try{return JSON.parse(m[0])}catch(e){throw{message:'الرد ما كان واضح، جرّب مرة ثانية'}}};
   f.limits=async()=>({images:true});return f}
 
-/* ---------- تسجيل الدخول والتشغيل ---------- */
-let signup=false;
-const aMsg=t=>{$('#aMsg').textContent=t};
-const AERR={'Invalid login credentials':'الإيميل أو كلمة المرور غلط','Email not confirmed':'أكّد إيميلك أول من الرسالة اللي وصلتك','User already registered':'هذا الإيميل مسجّل، سجّل دخول','Signups not allowed for this instance':'التسجيل مقفل، هذا التطبيق خاص'};
-$('#aSw').onclick=()=>{signup=!signup;$('#aGo').textContent=signup?'سوّ الحساب':'دخول';$('#aSw').textContent=signup?'عندك حساب؟ سجّل دخول':'ما عندك حساب؟ سوّ حساب جديد';$('#aP').autocomplete=signup?'new-password':'current-password';aMsg('')};
-$('#authF').onsubmit=async e=>{e.preventDefault();if(!SB)return;const email=$('#aE').value.trim(),password=$('#aP').value;
-  if(!email||password.length<6)return aMsg('اكتب الإيميل وكلمة مرور ٦ أحرف أو أكثر');
-  const b=$('#aGo');b.disabled=true;aMsg('');
-  const {data,error}=signup?await SB.auth.signUp({email,password}):await SB.auth.signInWithPassword({email,password});
-  b.disabled=false;
-  if(error)return aMsg(AERR[error.message]||error.message);
-  if(signup&&!data.session)aMsg('وصلك إيميل تأكيد، افتحه وبعدين سجّل دخول')};
-function startApp(){Object.assign(S,{goal:{k:2000,p:140,c:200,f:65},body:null,foods:[],recipes:{},days:{}});
-  loadLocal();AI=makeAI();document.body.classList.toggle('noai',!AI);$('#who').textContent='مسجّل باسم: '+(USER.email||'');
-  $('#auth').classList.remove('on');fillGoal();fillBody();tdee();drawHave();drawChat();go(location.hash.slice(1));render();pull()}
-$('#logout').onclick=async()=>{await SB.auth.signOut()};
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pull()});
+/* ---------- التشغيل ---------- */
 document.body.classList.add('noai');go(location.hash.slice(1));
-if(!CFG.SUPABASE_URL||!window.supabase){aMsg('التطبيق ما انربط بقاعدة البيانات للحين: عبّ ملف config.js');$('#aGo').disabled=true}
-else{SB=supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY);
-  SB.auth.onAuthStateChange((ev,session)=>{const u=session&&session.user;
-    if(u){if(!USER||USER.id!==u.id){USER=u;setTimeout(startApp,0)}}
-    else if(USER||ev==='INITIAL_SESSION'){USER=null;$('#auth').classList.add('on')}})}
+api('me').then(me=>{USER=me;AI=me.ai?makeAI():null;document.body.classList.toggle('noai',!AI);$('#who').textContent='مسجّل باسم: '+(me.email||'');
+  loadLocal();fillGoal();fillBody();tdee();drawHave();drawChat();go(location.hash.slice(1));render();pull()})
+ .catch(e=>{loadLocal();fillGoal();fillBody();tdee();drawHave();drawChat();render();toast(e.status===401?'سجّل دخولك من جديد (حدّث الصفحة)':'تعذّر الاتصال بالسيرفر')});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pull()});
 }
 </script>
 </body>

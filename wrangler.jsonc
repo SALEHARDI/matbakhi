@@ -1,0 +1,13 @@
+{
+  "name": "matbakhi",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  "rules": [
+    { "type": "Text", "globs": ["**/*.html", "**/*.txt"] },
+    { "type": "Data", "globs": ["**/*.png"] }
+  ],
+  "d1_databases": [{ "binding": "DB", "database_name": "matbakhi", "database_id": "406c5b58-b3f3-4d04-a562-2cc3b6ce3005" }],
+  "ai": { "binding": "AI" },
+  "vars": { "ACCESS_TEAM_DOMAIN": "", "ACCESS_AUD": "" }
+}

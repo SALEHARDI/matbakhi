@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="مطبخي">
+<meta name="theme-color" content="#1d5638">
+<title>مطبخي الصحي</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a friendly, tidy kitchen companion — calm, practical, encouraging
+   IDEA: a cook's daily notebook: today's plate on top, recipe cards below
+   PICTURE: the live calorie ring on a herb-green band, macros as filled bars
+   COLOUR and TYPE: herb green #1d5638 field, white, tomato + saffron + blue macros; Readex Pro + IBM Plex Sans Arabic
+   LAYOUT: app shell — header band, one column of cards, bottom tab bar, floating calculator */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e1511);--card:light-dark(#f4f6f1,#17211b);--line:light-dark(#e2e7de,#26332b);
+--ink:light-dark(#18211b,#eef3ee);--mute:light-dark(#5d6b61,#9db0a3);
+--herb:#1d5638;--herb2:light-dark(#2b7a50,#4fb57f);--on:#ffffff;
+--P:#e4553b;--C:#e2a414;--F:#2f7fb5;--K:light-dark(#1d5638,#7fd3a2)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+h1,h2,h3{font-family:"Readex Pro","IBM Plex Sans Arabic",sans-serif;line-height:1.15;margin:0;text-wrap:balance}
+h2{font-size:22px}h3{font-size:17px}
+button,input,select,textarea{font:inherit;color:inherit}
+.top{background:var(--herb);color:var(--on);padding:calc(14px + env(safe-area-inset-top)) max(4vw,16px) 22px;padding-inline:max(4vw,16px,env(safe-area-inset-right))}
+.top h1{font-size:20px;font-weight:600}
+.bar{display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap}
+.datebar{display:flex;align-items:center;gap:4px}
+.datebar button{background:rgba(255,255,255,.14);border:0;color:#fff;min-width:44px;height:40px;border-radius:12px;cursor:pointer;font-size:15px}
+.datebar span{min-width:96px;text-align:center;font-weight:600}
+.hero{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr);gap:18px;align-items:center;margin-top:16px;max-width:760px}
+.ring{position:relative;aspect-ratio:1}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .c{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.ring b{font:700 clamp(28px,7vw,40px)/1 "Readex Pro",sans-serif}
+.ring small{opacity:.85;font-size:13px}
+.stats{display:grid;gap:10px}
+.mrow{display:grid;gap:4px}
+.mrow .l{display:flex;justify-content:space-between;font-size:14px}
+.track{height:10px;border-radius:6px;background:rgba(255,255,255,.18);overflow:hidden}
+.track i{display:block;height:100%;border-radius:6px;transition:width .5s}
+.sub{font-size:14px;opacity:.9}
+main{max-width:820px;margin:0 auto;padding:18px max(4vw,16px)}
+.view{display:none}.view.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--bg);border-radius:14px;min-height:44px;padding:8px 16px;cursor:pointer;font-weight:500}
+.btn.pri{background:var(--herb2);border-color:transparent;color:#fff}
+.btn.ai{background:light-dark(#fff4dc,#2e2610);border-color:light-dark(#f0d391,#5a4a1d)}
+.btn.sm{min-height:36px;padding:4px 12px;font-size:14px;border-radius:11px}
+.btn:focus-visible,.in:focus-visible,.tab:focus-visible{outline:3px solid var(--C);outline-offset:2px}
+.btn[disabled]{opacity:.55;cursor:wait}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row>.in{flex:1 1 120px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+label.f{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+.in{width:100%;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:8px 12px;font-size:16px}
+textarea.in{min-height:96px;resize:vertical}
+.num{direction:ltr;text-align:right}
+.m{display:inline-flex;align-items:center;gap:4px;font-size:13px;padding:2px 9px;border-radius:999px;background:var(--bg);border:1px solid var(--line);white-space:nowrap}
+.m::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.m.k{color:var(--K);font-weight:600}.m.p{color:var(--P)}.m.c{color:var(--C)}.m.f{color:var(--F)}
+.macs{display:flex;gap:6px;flex-wrap:wrap}
+.meal h3{font-size:15px;color:var(--mute);margin:12px 0 4px;display:flex;justify-content:space-between}
+.it{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.it .t{flex:1}.it .t b{display:block;font-weight:500}
+.x{border:0;background:none;color:var(--mute);width:44px;height:44px;border-radius:12px;cursor:pointer;font-size:20px}
+.empty{color:var(--mute);text-align:center;padding:18px 8px}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;align-items:end;height:110px}
+.week div{display:grid;gap:4px;justify-items:center;height:100%;align-content:end;font-size:12px;color:var(--mute)}
+.week span{width:100%;max-width:28px;border-radius:7px 7px 3px 3px;background:var(--herb2);min-height:3px}
+.week span.over{background:var(--P)}.week .sel{color:var(--ink);font-weight:600}
+.rc{display:block;width:100%;text-align:start;cursor:pointer}
+.rc .meta{color:var(--mute);font-size:14px;margin:4px 0 8px}
+.badge{font-size:12px;padding:2px 8px;border-radius:999px;background:light-dark(#e3f2e8,#1f3a2a);color:var(--herb2);white-space:nowrap}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 12px;cursor:pointer;font-size:14px;min-height:36px}
+.chip.on{background:var(--herb2);color:#fff;border-color:transparent}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:var(--card);border-radius:14px;padding:4px;gap:4px;margin-bottom:12px}
+.seg button{border:0;background:none;border-radius:11px;min-height:40px;cursor:pointer}
+.seg button.on{background:var(--bg);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.pick{position:relative}
+.sug{display:grid;margin-top:6px;border-radius:12px;overflow:hidden}
+.sug button{display:flex;justify-content:space-between;gap:8px;text-align:start;border:0;border-top:1px solid var(--line);background:var(--card);padding:10px 12px;min-height:44px;cursor:pointer}
+.sug button small{color:var(--mute);white-space:nowrap}
+.sug .new{color:var(--herb2);font-weight:600}
+.qty{display:grid;gap:8px;margin-top:10px;padding:12px;border-radius:14px;background:var(--card)}
+.ings .it{padding:8px 0}
+.steps{padding-inline-start:22px;margin:6px 0}.steps li{margin-bottom:8px}
+.tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+.tools div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center}
+.tools small{display:block;color:var(--mute);font-size:12px}
+.photo{display:flex;gap:12px;align-items:center;margin-top:10px;padding:12px;border:2px dashed var(--line);border-radius:16px}
+.photo img{width:72px;height:72px;object-fit:cover;border-radius:12px;flex:none}
+.photo .t{flex:1}
+.cam{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:10px;background:var(--herb);color:#fff;border:0}
+.cam svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8}
+.big{font:700 clamp(30px,8vw,44px)/1.1 "Readex Pro",sans-serif;color:var(--K)}
+.note{font-size:13px;color:var(--mute)}
+details summary{cursor:pointer;color:var(--herb2);font-weight:500;min-height:36px;display:flex;align-items:center}
+.chatbox{display:grid;gap:10px;min-height:280px;align-content:start}
+.msg{max-width:88%;padding:10px 14px;border-radius:16px;white-space:pre-wrap;line-height:1.6}
+.msg.u{justify-self:start;background:var(--herb2);color:#fff;border-end-start-radius:4px}
+.msg.a{justify-self:end;background:var(--card);border:1px solid var(--line);border-end-end-radius:4px}
+.chatin{position:sticky;bottom:calc(76px + env(safe-area-inset-bottom));background:var(--bg);padding:10px 0;display:flex;gap:8px}
+nav.tabs{position:fixed;inset-inline:0;bottom:0;z-index:20;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+.tab{border:0;background:none;display:grid;justify-items:center;gap:2px;font-size:12px;color:var(--mute);min-height:52px;cursor:pointer;border-radius:12px}
+.tab svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tab.on{color:var(--herb2);font-weight:600}
+.fab{position:fixed;left:max(16px,env(safe-area-inset-left));bottom:calc(80px + env(safe-area-inset-bottom));z-index:21;height:52px;padding:0 18px;border-radius:26px;border:0;background:var(--C);color:#2a1d00;font-weight:600;box-shadow:0 6px 18px rgba(0,0,0,.22);cursor:pointer;display:flex;align-items:center;gap:6px}
+.fab svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2}
+.ov{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.45);display:none;align-items:end;justify-content:center}
+.ov.on{display:flex}
+.panel{background:var(--bg);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:18px max(4vw,16px) calc(22px + env(safe-area-inset-bottom));animation:up .22s ease-out}
+#ov2{z-index:50}
+@keyframes up{from{transform:translateY(40px);opacity:.4}}
+@media (prefers-reduced-motion:reduce){.panel{animation:none}.track i{transition:none}}
+.toast{position:fixed;top:calc(12px + env(safe-area-inset-top));inset-inline:16px;margin:auto;max-width:420px;z-index:60;background:#18211b;color:#fff;padding:12px 16px;border-radius:14px;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+.spin{display:inline-block;width:16px;height:16px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;animation:sp 1s linear infinite;vertical-align:middle}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media(max-width:600px){.hero{grid-template-columns:minmax(0,140px) minmax(0,1fr);gap:14px}.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}.tools{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:900px){.fab{left:max(24px,calc(50vw - 460px))}}
+.noai .needai{display:none!important}
+#auth{position:fixed;inset:0;z-index:70;background:var(--herb);color:#fff;display:none;place-items:center;padding:24px max(6vw,20px) calc(24px + env(safe-area-inset-bottom))}
+#auth.on{display:grid}
+#auth form{width:100%;max-width:380px;display:grid;gap:12px}
+#auth h1{font-size:34px;margin-bottom:4px}
+#auth .in{background:#fff;color:#18211b;border:0}
+#auth .btn{border:0;font-weight:600}
+#auth .pri{background:var(--C);color:#2a1d00}
+#auth .lnk{background:none;color:#fff;text-decoration:underline;min-height:40px}
+#auth .msg{min-height:22px;font-size:14px;color:#ffe1a6}
+</style>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+</head>
+<body>
+<div id="auth" class="on"><form id="authF" novalidate>
+  <h1>مطبخي الصحي</h1><p style="margin:0 0 8px;opacity:.9">سجّل دخولك عشان توصل لوصفاتك وتتبعك من أي جهاز.</p>
+  <input class="in" id="aE" type="email" autocomplete="email" placeholder="الإيميل" dir="ltr">
+  <input class="in" id="aP" type="password" autocomplete="current-password" placeholder="كلمة المرور" dir="ltr">
+  <button class="btn pri" id="aGo">دخول</button>
+  <button type="button" class="btn lnk" id="aSw">ما عندك حساب؟ سوّ حساب جديد</button>
+  <div class="msg" id="aMsg"></div>
+</form></div>
+<header class="top">
+  <div class="bar">
+    <h1>مطبخي الصحي</h1>
+    <div class="datebar"><button id="dNext" aria-label="اليوم التالي">›</button><span id="dLabel">اليوم</span><button id="dPrev" aria-label="اليوم السابق">‹</button></div>
+  </div>
+  <div class="hero">
+    <div class="ring" id="ring"></div>
+    <div class="stats" id="stats"></div>
+  </div>
+</header>
+
+<main>
+<!-- اليوم -->
+<section class="view" id="v-today">
+  <div class="row" style="margin-bottom:14px">
+    <button class="btn pri" id="addLog" style="flex:2">+ سجّل أكل</button>
+    <button class="btn" id="rndMine" style="flex:1">وجبة عشوائية</button>
+  </div>
+  <div class="card"><div class="hd"><h2>وش أكلت</h2><span class="note" id="cnt"></span></div><div id="log"></div></div>
+  <div class="card"><div class="hd"><h2>آخر ٧ أيام</h2><span class="note">السعرات مقابل هدفك</span></div><div class="week" id="week"></div></div>
+</section>
+
+<!-- وصفاتي -->
+<section class="view" id="v-recipes">
+  <div class="hd"><h2>وصفاتي</h2><button class="btn pri" id="newRec">+ وصفة جديدة</button></div>
+  <input class="in" id="rq" placeholder="ابحث في وصفاتك…" style="margin-bottom:8px">
+  <div class="chips" id="rf"></div>
+  <div id="rlist"></div>
+</section>
+
+<!-- عندي إيش -->
+<section class="view" id="v-fridge">
+  <div class="card">
+    <h2>وش عندك بالمطبخ؟</h2>
+    <p class="note">اكتب المكونات اللي عندك (افصل بينها بفاصلة) وأقترح لك طبخات صحية، حتى لو ناقصك شي بسيط أعطيك بديله.</p>
+    <label class="btn cam needai" for="snap"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>صوّر الثلاجة أو اللي قدامك</label>
+    <input type="file" id="snap" accept="image/*" capture="environment" hidden>
+    <div id="photoBox"></div>
+    <p class="note needai" style="margin:10px 0 6px">أو اكتبها بيدك:</p>
+    <textarea class="in" id="have" placeholder="مثال: دجاج، رز، طماطم، بصل، زبادي"></textarea>
+    <div class="chips" id="haveChips"></div>
+    <div class="row" style="margin-top:8px">
+      <button class="btn pri" id="suggest" style="flex:2">اقترح لي طبخة</button>
+      <button class="btn ai needai" id="rndAI" style="flex:1">فاجئني بوجبة</button>
+    </div>
+  </div>
+  <div id="mineMatch"></div>
+  <div id="aiOut"></div>
+</section>
+
+<!-- اسأل الشيف -->
+<section class="view" id="v-chat">
+  <div class="hd"><h2>اسأل الشيف</h2><button class="btn sm" id="chatClear">محادثة جديدة</button></div>
+  <div class="chips" id="quickQ"></div>
+  <div class="chatbox" id="chat"></div>
+  <form class="chatin" id="chatForm"><input class="in" id="chatIn" placeholder="اسأل عن طريقة طبخ، بديل، مدة…" autocomplete="off"><button class="btn pri">إرسال</button></form>
+</section>
+
+<!-- الحاسبات -->
+<section class="view" id="v-calc">
+  <div class="card">
+    <h2>حاسبة احتياجك اليومي</h2>
+    <p class="note">معادلة Mifflin-St Jeor المعتمدة، وبعدها نوزّع البروتين والكارب والدهون.</p>
+    <div class="seg" id="sex"><button type="button" data-v="m" class="on">ذكر</button><button type="button" data-v="f">أنثى</button></div>
+    <div class="grid2">
+      <label class="f">العمر<input class="in num" id="age" type="number" inputmode="numeric" value="28"></label>
+      <label class="f">الوزن (كجم)<input class="in num" id="wt" type="number" inputmode="decimal" value="75"></label>
+      <label class="f">الطول (سم)<input class="in num" id="ht" type="number" inputmode="numeric" value="172"></label>
+      <label class="f">النشاط<select class="in" id="act">
+        <option value="1.2">قليل الحركة</option><option value="1.375" selected>خفيف (١-٣ أيام رياضة)</option>
+        <option value="1.55">متوسط (٣-٥ أيام)</option><option value="1.725">عالي (٦-٧ أيام)</option><option value="1.9">رياضي جداً</option></select></label>
+    </div>
+    <div class="seg" id="goalSeg" style="margin-top:12px"><button type="button" data-v="lose">تنشيف</button><button type="button" data-v="keep" class="on">ثبات</button><button type="button" data-v="gain">تضخيم</button></div>
+    <div class="big" id="tdee"></div><div class="macs" id="tdeeM" style="margin:8px 0 12px"></div>
+    <button class="btn pri" id="useGoal">اعتمده كهدفي اليومي</button>
+  </div>
+  <div class="card">
+    <h2>هدفي اليومي</h2>
+    <p class="note">تقدر تعدّله يدوياً.</p>
+    <div class="grid4">
+      <label class="f">سعرات<input class="in num" id="gk" type="number" inputmode="numeric"></label>
+      <label class="f">بروتين (ق)<input class="in num" id="gp" type="number" inputmode="numeric"></label>
+      <label class="f">كارب (ق)<input class="in num" id="gc" type="number" inputmode="numeric"></label>
+      <label class="f">دهون (ق)<input class="in num" id="gf" type="number" inputmode="numeric"></label>
+    </div>
+    <button class="btn" id="saveGoal" style="margin-top:10px">احفظ الهدف</button>
+  </div>
+  <div class="card"><div class="hd"><h2>حسابي</h2><button class="btn sm" id="logout">تسجيل خروج</button></div><p class="note" id="who"></p></div>
+  <div class="card">
+    <h2>قاعدة البيانات</h2>
+    <p class="note" id="dbInfo"></p>
+    <input class="in" id="fq" placeholder="ابحث عن أي طعام…">
+    <div id="flist" style="margin-top:8px"></div>
+  </div>
+</section>
+</main>
+
+<button class="fab" id="fab"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h2M12 12h2M8 16h2M12 16h2M16 12v4"/></svg>حاسبة</button>
+
+<nav class="tabs" id="tabs">
+  <button class="tab" data-v="today"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg>يومي</button>
+  <button class="tab" data-v="recipes"><svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/></svg>وصفاتي</button>
+  <button class="tab" data-v="fridge"><svg viewBox="0 0 24 24"><path d="M4 11h16a8 8 0 0 1-16 0z"/><path d="M9 7c0-2 2-2 2-4M14 7c0-2 2-2 2-4"/></svg>عندي إيش</button>
+  <button class="tab needai" data-v="chat"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>الشيف</button>
+  <button class="tab" data-v="calc"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>أهدافي</button>
+</nav>
+
+<div class="ov" id="ov1"><div class="panel" id="p1"></div></div>
+<div class="ov" id="ov2"><div class="panel" id="p2"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+/* ---------- قاعدة بيانات الأطعمة: القيم لكل 100 قرام، مبنية على USDA FoodData Central ---------- */
+/* [الاسم, سعرات, بروتين, كارب, دهون, وحدات اختيارية [[اسم, قرام]]] */
+const FOODS=[
+["صدر دجاج نيء",120,22.5,0,2.6,[["صدر متوسط",200]]],["صدر دجاج مشوي",165,31,0,3.6,[["صدر متوسط",170]]],
+["فخذ دجاج بدون جلد مطبوخ",179,24.8,0,8.2,[["فخذ",95]]],["دجاج كامل مشوي بالجلد",239,27.3,0,13.6],
+["لحم بقري مفروم 85% مطبوخ",250,25.9,0,15.4],["ستيك لحم بقري مشوي",217,26.1,0,11.8],["لحم غنم مطبوخ",294,24.5,0,21],
+["كبدة غنم مطبوخة",220,30.6,2.5,8.8],["سلمون مطبوخ",206,22.1,0,12.4],["تونة معلبة بالماء",116,25.5,0,0.8,[["علبة مصفاة",120]]],
+["تونة معلبة بالزيت",198,29.1,0,8.2],["روبيان مطبوخ",99,24,0.2,0.3],["سمك أبيض مشوي (بلطي/هامور)",128,26.2,0,2.7],
+["سردين معلب",208,24.6,0,11.5],["بيض كامل",143,12.6,0.7,9.5,[["حبة",50]]],["بياض بيض",52,10.9,0.7,0.2,[["بياض حبة",33]]],
+["صدر ديك رومي شرائح",104,17,3.5,1.7,[["شريحة",28]]],["بروتين واي باودر",400,80,8,6,[["سكوب",30]]],
+["حليب كامل الدسم",61,3.2,4.8,3.3,[["كوب",244]]],["حليب قليل الدسم",42,3.4,5,1,[["كوب",244]]],["حليب لوز غير محلى",15,0.6,0.3,1.2,[["كوب",240]]],
+["لبن رايب",40,3.3,4.8,0.9,[["كوب",245]]],["زبادي كامل الدسم",61,3.5,4.7,3.3,[["علبة",170]]],["زبادي يوناني خالي الدسم",59,10.2,3.6,0.4,[["علبة",170]]],
+["لبنة",160,6,4,13,[["ملعقة كبيرة",20]]],["جبن قريش",98,11.1,3.4,4.3,[["كوب",225]]],["جبن موزاريلا",280,27.5,3.1,17.1,[["شريحة",28]]],
+["جبن شيدر",403,24.9,1.3,33.1,[["شريحة",28]]],["جبنة فيتا",264,14.2,4.1,21.3],["جبن حلوم",321,22,2,25],["جبنة كريمية",342,6,4.1,34],
+["زبدة",717,0.9,0.1,81.1,[["ملعقة صغيرة",5]]],["قشطة",345,2.1,2.8,37],
+["أرز أبيض مطبوخ",130,2.7,28.2,0.3,[["كوب",158]]],["أرز أبيض نيء",365,7.1,80,0.7,[["كوب",185]]],["أرز بني مطبوخ",123,2.7,25.6,1,[["كوب",195]]],
+["أرز بسمتي مطبوخ",121,3.5,25.2,0.4,[["كوب",160]]],["برغل مطبوخ",83,3.1,18.6,0.2,[["كوب",182]]],["كينوا مطبوخة",120,4.4,21.3,1.9,[["كوب",185]]],
+["شوفان",379,13.2,67.7,6.5,[["نصف كوب",40]]],["معكرونة مطبوخة",158,5.8,30.9,0.9,[["كوب",140]]],["معكرونة نيئة",371,13,74.7,1.5],
+["معكرونة بر مطبوخة",149,6,30,1.7,[["كوب",140]]],["خبز أبيض",265,9,49,3.2,[["شريحة",28]]],["خبز بر",252,12.5,42.7,3.5,[["شريحة",32]]],
+["خبز عربي",275,9.1,55.7,1.2,[["رغيف",60]]],["خبز صامولي",280,9,52,4,[["حبة",70]]],["تورتيلا قمح",304,8.2,50,7.9,[["حبة",45]]],
+["طحين أبيض",364,10.3,76.3,1,[["كوب",125]]],["كورن فليكس",357,7.5,84,0.4,[["كوب",28]]],
+["بطاطس مسلوقة",87,1.9,20.1,0.1,[["حبة متوسطة",170]]],["بطاطس مقلية",312,3.4,41.4,14.7],["بطاطا حلوة مشوية",90,2,20.7,0.2,[["حبة متوسطة",150]]],
+["ذرة حلوة",96,3.4,21,1.5],["عدس مطبوخ",116,9,20.1,0.4,[["كوب",198]]],["حمص مطبوخ",164,8.9,27.4,2.6,[["كوب",164]]],
+["فول مدمس",110,7.6,19.7,0.4,[["كوب",170]]],["فاصوليا حمراء مطبوخة",127,8.7,22.8,0.5],["حمص بالطحينة",166,7.9,14.3,9.6,[["ملعقة كبيرة",15]]],
+["فلافل",333,13.3,31.8,17.8,[["حبة",17]]],["خيار",15,0.7,3.6,0.1,[["حبة",120]]],["طماطم",18,0.9,3.9,0.2,[["حبة",120]]],
+["خس",15,1.4,2.9,0.2],["سبانخ",23,2.9,3.6,0.4],["جرجير",25,2.6,3.7,0.7],["بروكلي",34,2.8,6.6,0.4],["قرنبيط (زهرة)",25,1.9,5,0.3],
+["جزر",41,0.9,9.6,0.2,[["حبة",60]]],["بصل",40,1.1,9.3,0.1,[["حبة",110]]],["ثوم",149,6.4,33,0.5,[["فص",3]]],
+["فلفل رومي",31,1,6,0.3,[["حبة",120]]],["فلفل حار",40,1.9,8.8,0.4],["كوسا",17,1.2,3.1,0.3,[["حبة",200]]],["باذنجان",25,1,5.9,0.2],
+["فطر",22,3.1,3.3,0.3],["ملفوف",25,1.3,5.8,0.1],["بقدونس",36,3,6.3,0.8],["كزبرة",23,2.1,3.7,0.5],["بامية",33,1.9,7.5,0.2],
+["بازلاء",81,5.4,14.5,0.4],["فاصوليا خضراء",31,1.8,7,0.2],["أفوكادو",160,2,8.5,14.7,[["حبة",150]]],["ليمون",29,1.1,9.3,0.3,[["حبة",60]]],
+["موز",89,1.1,22.8,0.3,[["حبة",118]]],["تفاح",52,0.3,13.8,0.2,[["حبة",180]]],["برتقال",47,0.9,11.8,0.1,[["حبة",130]]],
+["فراولة",32,0.7,7.7,0.3],["توت أزرق",57,0.7,14.5,0.3],["عنب",69,0.7,18.1,0.2],["بطيخ",30,0.6,7.6,0.2],["شمام",34,0.8,8.2,0.2],
+["مانجو",60,0.8,15,0.4],["رمان",83,1.7,18.7,1.2],["كيوي",61,1.1,14.7,0.5,[["حبة",70]]],["أناناس",50,0.5,13.1,0.1],
+["تمر",282,2.5,75,0.4,[["حبة",8]]],["زبيب",299,3.1,79.2,0.5],
+["زيت زيتون",884,0,0,100,[["ملعقة كبيرة",13.5],["ملعقة صغيرة",4.5]]],["زيت نباتي",884,0,0,100,[["ملعقة كبيرة",13.6]]],
+["سمن",876,0.3,0,99.5,[["ملعقة كبيرة",13]]],["لوز",579,21.2,21.6,49.9,[["حفنة",28]]],["جوز (عين الجمل)",654,15.2,13.7,65.2,[["حفنة",28]]],
+["كاجو",553,18.2,30.2,43.9],["فول سوداني",567,25.8,16.1,49.2],["زبدة فول سوداني",588,25,20,50,[["ملعقة كبيرة",16]]],
+["طحينة",595,17,21.2,53.8,[["ملعقة كبيرة",15]]],["بذور شيا",486,16.5,42.1,30.7,[["ملعقة كبيرة",12]]],["حب الكتان المطحون",534,18.3,28.9,42.2],
+["عسل",304,0.3,82.4,0,[["ملعقة كبيرة",21]]],["سكر",387,0,100,0,[["ملعقة صغيرة",4]]],["شوكولاتة داكنة 70%",598,7.8,45.9,42.6],
+["مايونيز",680,1,0.6,75,[["ملعقة كبيرة",14]]],["كاتشب",101,1,27.4,0.1,[["ملعقة كبيرة",17]]],["معجون طماطم",82,4.3,18.9,0.5,[["ملعقة كبيرة",16]]],
+["صلصة صويا",53,8.1,4.9,0.6,[["ملعقة كبيرة",16]]],["حليب جوز الهند",230,2.3,5.5,23.8],["صلصة طماطم (مطبوخة)",29,1.3,6.7,0.2],
+["بهارات مشكلة",300,12,50,10,[["ملعقة صغيرة",2]]],["ملح",0,0,0,0],["قهوة سوداء",1,0.1,0,0,[["كوب",240]]],
+["عصير برتقال",45,0.7,10.4,0.2,[["كوب",248]]],["مشروب غازي",41,0,10.6,0,[["علبة",355]]],["بيتزا (متوسط)",266,11.4,33,10.4,[["شريحة",107]]],
+["شاورما دجاج (ساندويتش)",215,13,20,9,[["ساندويتش",250]]],["كبسة دجاج (تقريبي)",165,9,20,5.5,[["صحن",400]]]
+];
+const BASE=FOODS.map(([n,k,p,c,f,u])=>({n,k,p,c,f,u:u||[],b:1}));
+const PANTRY=["ملح","بهارات","فلفل اسود","زيت","ماء","سكر","كمون","كركم","بابريكا","ثوم بودره"];
+const STARTERS=[
+{name:"دجاج بالقلاية الهوائية مع رز بني وبروكلي",serv:1,min:25,tool:"قلاية هوائية",alt:"فرن 200° لمدة 25 دقيقة، أو مقلاة على نار متوسطة 6 دقائق لكل جهة",
+ ings:[["صدر دجاج نيء",180],["أرز بني مطبوخ",150],["بروكلي",100],["زيت زيتون",5],["ثوم",6]],
+ steps:["تبّل الدجاج بالثوم والبهارات وملعقة صغيرة زيت.","حطه في القلاية الهوائية على 190° لمدة 18 دقيقة واقلبه بالنص.","أضف البروكلي آخر 7 دقائق.","قدّمه مع الرز البني."]},
+{name:"شوفان بالزبادي اليوناني والتوت",serv:1,min:5,tool:"بدون طبخ",alt:"مايكرويف دقيقتين مع حليب لو تبيه حار",
+ ings:[["شوفان",50],["زبادي يوناني خالي الدسم",170],["توت أزرق",80],["عسل",10],["لوز",10]],
+ steps:["اخلط الشوفان مع الزبادي.","خله بالثلاجة ليلة كاملة أو ١٠ دقائق على الأقل.","زيّنه بالتوت واللوز والعسل."]},
+{name:"سلطة تونة بالحمص والخضار",serv:1,min:10,tool:"بدون طبخ",alt:"تقدر تبدل الحمص بعدس مطبوخ",
+ ings:[["تونة معلبة بالماء",120],["حمص مطبوخ",80],["خيار",100],["طماطم",100],["بقدونس",15],["زيت زيتون",7],["ليمون",20]],
+ steps:["صفّ التونة والحمص.","قطّع الخيار والطماطم والبقدونس.","اخلط الكل مع الليمون وزيت الزيتون والملح."]},
+{name:"عجة بياض البيض بالسبانخ والفطر",serv:1,min:12,tool:"مقلاة",alt:"مايكرويف: اخفقها في كوب كبير ٢-٣ دقائق مع التحريك كل دقيقة",
+ ings:[["بيض كامل",50],["بياض بيض",150],["سبانخ",60],["فطر",60],["جبن قريش",50],["زيت زيتون",3],["خبز بر",32]],
+ steps:["شوّح الفطر بالزيت دقيقتين ثم أضف السبانخ حتى تذبل.","اخفق البيض والبياض مع رشة ملح وصبه فوق الخضار.","غطّها على نار هادئة ٤ دقائق وأضف الجبن.","قدّمها مع شريحة خبز بر."]}
+];
+const TOOLS=["مقلاة","فرن","قلاية هوائية","مايكرويف","قدر","قدر ضغط","شواية","بدون طبخ"];
+const MEALS=["فطور","غداء","عشاء","سناك"];
+
+/* ---------- أدوات ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s||'').trim().toLowerCase().replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[ً-ْـ]/g,'').replace(/^ال/,'');
+const r0=x=>Math.round(+x||0), r1=x=>Math.round((+x||0)*10)/10;
+const fmt=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>fmt(new Date());
+const shift=(ds,n)=>{const [y,m,d]=ds.split('-').map(Number);return fmt(new Date(y,m-1,d+n))};
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const scale=(f,g)=>({k:f.k*g/100,p:f.p*g/100,c:f.c*g/100,f:f.f*g/100});
+const sum=a=>a.reduce((s,x)=>({k:s.k+(+x.k||0),p:s.p+(+x.p||0),c:s.c+(+x.c||0),f:s.f+(+x.f||0)}),{k:0,p:0,c:0,f:0});
+const macHTML=m=>`<span class="m k">${r0(m.k)} سعرة</span><span class="m p">${r1(m.p)}ق بروتين</span><span class="m c">${r1(m.c)}ق كارب</span><span class="m f">${r1(m.f)}ق دهون</span>`;
+const mealNow=()=>{const h=new Date().getHours();return h<11?"فطور":h<16?"غداء":h<21?"عشاء":"سناك"};
+let tt;function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2600)}
+const errMsg=e=>e&&e.code==='rate_limited'?'كثرت الطلبات، انتظر شوي وجرّب':e&&e.code==='not_granted'?'ما تم السماح للمساعد الذكي':(e&&e.message)||'صار خطأ، جرّب مرة ثانية';
+
+/* ---------- التخزين: سحابي خاص بك، أو محلي احتياطي ---------- */
+const S={goal:{k:2000,p:140,c:200,f:65},body:null,foods:[],recipes:{},days:{}};
+const CFG=window.CONFIG||{};
+let SB=null,USER=null,AI=null,curDay=today(),view='today';
+const lsKey=()=>'matbakhi_'+(USER?USER.id:'x');
+function loadLocal(){try{const j=JSON.parse(localStorage.getItem(lsKey())||'null');if(j)Object.assign(S,j)}catch(e){}}
+function saveLocal(){try{localStorage.setItem(lsKey(),JSON.stringify(S))}catch(e){}}
+const chains={};
+function put(key,obj){
+  saveLocal();if(!SB||!USER)return;const uid=USER.id;
+  chains[key]=(chains[key]||Promise.resolve()).then(async()=>{
+    const {error}=obj?await SB.from('kv').upsert({user_id:uid,key,data:obj,updated_at:new Date().toISOString()})
+                     :await SB.from('kv').delete().eq('user_id',uid).eq('key',key);
+    if(error)throw error}).catch(()=>toast('تعذّر الحفظ، تأكد من الاتصال'));
+}
+async function pull(){if(!SB||!USER)return;const {data,error}=await SB.from('kv').select('key,data');
+  if(error){toast('تعذّر تحميل بياناتك');return}
+  const R={},D={};let F=[];
+  for(const row of data){const id=row.key,x=row.data||{};if(id==='profile'){if(x.goal)S.goal=x.goal;S.body=x.body||null}else if(id==='foods')F=x.list||[];else if(id.startsWith('r_'))R[id]=x;else if(id.startsWith('d_'))D[id.slice(2)]=x.items||[]}
+  S.recipes=R;S.days=D;S.foods=F;saveLocal();fillGoal();fillBody();tdee();render()}
+const saveProfile=()=>put('profile',{goal:S.goal,body:S.body});
+const saveFoods=()=>put('foods',{list:S.foods});
+function saveRecipe(r){S.recipes={...S.recipes,['r_'+r.id]:r};put('r_'+r.id,r);render()}
+function delRecipe(id){const c={...S.recipes};delete c['r_'+id];S.recipes=c;put('r_'+id,null);render()}
+function setDay(d,items){S.days={...S.days,[d]:items};put('d_'+d,{items});render()}
+const recipes=()=>Object.values(S.recipes).sort((a,b)=>(b.ts||0)-(a.ts||0));
+
+/* ---------- الأطعمة ---------- */
+const allFoods=()=>[...S.foods,...BASE];
+const findFood=n=>{const q=norm(n);return allFoods().find(f=>norm(f.n)===q)};
+function searchFoods(q,lim=8){const n=norm(q);if(!n)return[];const out=[];
+  for(const f of allFoods()){const fn=norm(f.n);const i=fn.indexOf(n);if(i>=0)out.push([i===0?0:1,f])}
+  return out.sort((a,b)=>a[0]-b[0]).slice(0,lim).map(x=>x[1])}
+const ingFrom=(n,g)=>{const f=findFood(n);return f?{n:f.n,g,...scale(f,g)}:null};
+function totals(r){const t=sum(r.ings||[]);const s=Math.max(1,+r.serv||1);return{t,s:{k:t.k/s,p:t.p/s,c:t.c/s,f:t.f/s}}}
+function badges(r){const {s}=totals(r);const b=[];if(s.k>0&&s.p*4/s.k>=.3)b.push('غني بالبروتين');if(s.k>0&&s.k<=500)b.push('خفيف');if(s.k>0&&s.f*9/s.k<=.25)b.push('قليل الدهون');if(+r.min&&+r.min<=15)b.push('سريع');return b}
+
+/* ---------- العرض ---------- */
+function dayLabel(d){const t=today();if(d===t)return'اليوم';if(d===shift(t,-1))return'أمس';if(d===shift(t,1))return'بكرة';const [y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd).toLocaleDateString('ar-SA-u-nu-latn',{weekday:'short',day:'numeric',month:'short'})}
+function renderHeader(){
+  const items=S.days[curDay]||[],e=sum(items),g=S.goal,left=g.k-e.k,pct=Math.min(1,e.k/(g.k||1)),C=2*Math.PI*52;
+  $('#dLabel').textContent=dayLabel(curDay);
+  $('#ring').innerHTML=`<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" stroke="rgba(255,255,255,.18)" stroke-width="11" fill="none"/><circle cx="60" cy="60" r="52" stroke="${left<0?'#ff8a75':'#ffffff'}" stroke-width="11" fill="none" stroke-linecap="round" stroke-dasharray="${pct*C} ${C}"/></svg><div class="c"><b>${r0(Math.abs(left))}</b><small>${left<0?'سعرة زيادة':'سعرة باقية'}</small></div>`;
+  const bar=(l,v,gv,col)=>`<div class="mrow"><div class="l"><span>${l}</span><span>${r0(v)} / ${r0(gv)}ق</span></div><div class="track"><i style="width:${Math.min(100,v/(gv||1)*100)}%;background:${col}"></i></div></div>`;
+  $('#stats').innerHTML=`<div class="sub">أكلت <b>${r0(e.k)}</b> من ${r0(g.k)} سعرة</div>${bar('بروتين',e.p,g.p,'#ff8a75')}${bar('كارب',e.c,g.c,'#f5c443')}${bar('دهون',e.f,g.f,'#7cc4f0')}`;
+}
+function renderToday(){
+  const items=S.days[curDay]||[];
+  $('#cnt').textContent=items.length?items.length+' عنصر':'';
+  $('#log').innerHTML=items.length?MEALS.map(m=>{const li=items.filter(i=>(i.meal||'سناك')===m);if(!li.length)return'';
+    return `<div class="meal"><h3><span>${m}</span><span>${r0(sum(li).k)} سعرة</span></h3>${li.map(i=>`<div class="it"><div class="t"><b>${esc(i.name)}</b><div class="macs">${macHTML(i)}${i.g?`<span class="m">${r0(i.g)}ق</span>`:''}${i.sv?`<span class="m">${esc(i.sv)} حصة</span>`:''}</div></div><button class="x" data-del="${esc(i.id)}" aria-label="حذف">×</button></div>`).join('')}</div>`}).join('')
+    :`<div class="empty">ما سجلت شي لهاليوم.<br>اضغط «سجّل أكل» وأضف من وصفاتك أو بالقرامات.</div>`;
+  const days=[...Array(7)].map((_,i)=>shift(curDay,i-6));
+  const mx=Math.max(S.goal.k,...days.map(d=>sum(S.days[d]||[]).k))||1;
+  $('#week').innerHTML=days.map(d=>{const k=sum(S.days[d]||[]).k;const [,,dd]=d.split('-');return `<div class="${d===curDay?'sel':''}"><small>${k?r0(k):''}</small><span class="${k>S.goal.k?'over':''}" style="height:${k/mx*70}%"></span>${+dd}</div>`}).join('');
+}
+let rFilter='الكل';
+function renderRecipes(){
+  const q=norm($('#rq').value),all=recipes();
+  const F=['الكل','غني بالبروتين','خفيف','قليل الدهون','سريع'];
+  $('#rf').innerHTML=F.map(x=>`<button class="chip ${x===rFilter?'on':''}" data-f="${x}">${x}</button>`).join('');
+  const list=all.filter(r=>(!q||norm(r.name).includes(q)||(r.ings||[]).some(i=>norm(i.n).includes(q)))&&(rFilter==='الكل'||badges(r).includes(rFilter)));
+  $('#rlist').innerHTML=list.length?list.map(r=>{const {s}=totals(r);return `<button class="card rc" data-r="${esc(r.id)}"><h3>${esc(r.name)}</h3><div class="meta">${r.min?esc(r.min)+' دقيقة · ':''}${esc(r.tool||'')}${r.serv>1?' · '+esc(r.serv)+' حصص':''}</div><div class="macs">${macHTML(s)}</div><div class="chips">${badges(r).map(b=>`<span class="badge">${b}</span>`).join('')}</div></button>`}).join('')
+   :all.length?`<div class="empty">ما فيه وصفة تطابق البحث.</div>`
+   :`<div class="card empty">ما عندك وصفات للحين.<br>أضف أول وصفة لك، أو ابدأ بأربع وصفات صحية جاهزة تعدّلها على كيفك.<div class="row" style="justify-content:center;margin-top:12px"><button class="btn pri" id="seed">أضف الوصفات الجاهزة</button></div></div>`;
+}
+function render(){renderHeader();renderToday();renderRecipes();renderFoodsList()}
+
+/* ---------- النوافذ ---------- */
+function open(n,html){const p=$('#p'+n);p.innerHTML=html;$('#ov'+n).classList.add('on');p.scrollTop=0;return p}
+function close(n){$('#ov'+n).classList.remove('on')}
+for(const n of[1,2])$('#ov'+n).addEventListener('click',e=>{if(e.target.id==='ov'+n||e.target.closest('[data-close]'))close(n)});
+const head=(t,n=1)=>`<div class="hd"><h2>${t}</h2><button class="x" data-close aria-label="إغلاق">×</button></div>`;
+
+/* منتقي الأطعمة */
+function picker(el,onPick,ph='ابحث عن مكوّن… مثل: صدر دجاج'){
+  el.innerHTML=`<div class="pick"><input class="in" placeholder="${ph}" autocomplete="off"><div class="sug"></div></div>`;
+  const inp=el.querySelector('input'),sug=el.querySelector('.sug');let res=[];
+  inp.oninput=()=>{const q=inp.value.trim();if(!q){sug.innerHTML='';return}res=searchFoods(q);
+    sug.innerHTML=res.map((f,i)=>`<button type="button" data-i="${i}"><span>${esc(f.n)}</span><small>${r0(f.k)} سعرة/100ق</small></button>`).join('')+`<button type="button" class="new" data-new="1">+ مو موجود؟ أضف «${esc(q)}»</button>`};
+  sug.onclick=e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.new){openNewFood(inp.value.trim(),f=>{inp.value='';sug.innerHTML='';onPick(f)});return}
+    const f=res[+b.dataset.i];inp.value='';sug.innerHTML='';onPick(f)};
+}
+function qty(el,f,onAdd,label='أضف'){
+  const units=[['قرام',1],...(f.u||[])];
+  el.innerHTML=`<div class="qty"><b>${esc(f.n)}</b><div class="row"><input class="in num" type="number" inputmode="decimal" value="100" min="0" step="any"><select class="in">${units.map((u,i)=>`<option value="${i}">${esc(u[0])}${i?` (${u[1]}ق)`:''}</option>`).join('')}</select></div><div class="macs"></div><button class="btn pri" type="button">${label}</button></div>`;
+  const q=el.querySelector('input'),s=el.querySelector('select'),out=el.querySelector('.macs');
+  const g=()=>(+q.value||0)*units[+s.value][1];
+  const upd=()=>{out.innerHTML=macHTML(scale(f,g()))+`<span class="m">${r0(g())} قرام</span>`};
+  s.onchange=()=>{q.value=s.value==='0'?100:1;upd()};q.oninput=upd;upd();
+  el.querySelector('button').onclick=()=>{const G=g();if(G>0)onAdd(G)};q.focus();
+}
+
+/* إضافة طعام جديد لقاعدة البيانات */
+function openNewFood(name,cb){
+  const p=open(2,`${head('طعام جديد')}<p class="note">القيم لكل 100 قرام. ينحفظ بقاعدة بياناتك ويطلع لك بعدين بالبحث.</p>
+  <label class="f">الاسم<input class="in" id="nfN" value="${esc(name)}"></label>
+  <div class="grid4" style="margin-top:8px"><label class="f">سعرات<input class="in num" id="nfK" type="number" inputmode="decimal"></label><label class="f">بروتين<input class="in num" id="nfP" type="number" inputmode="decimal"></label><label class="f">كارب<input class="in num" id="nfC" type="number" inputmode="decimal"></label><label class="f">دهون<input class="in num" id="nfF" type="number" inputmode="decimal"></label></div>
+  <p class="note" id="nfNote"></p>
+  <div class="row"><button class="btn ai needai" id="nfAI">قدّر القيم بالذكاء</button><button class="btn pri" id="nfSave">احفظ</button></div>`);
+  p.querySelector('#nfAI').onclick=async e=>{const b=e.currentTarget,n=$('#nfN').value.trim();if(!n)return;b.disabled=true;b.innerHTML='<span class="spin"></span> أحسب…';
+    try{const j=await askJSON(`أعطني القيم الغذائية لـ 100 قرام من "${n}" (كما يؤكل عادة) بالاعتماد على USDA FoodData Central أو جداول التغذية الموثوقة. أعد JSON فقط: {"name":"اسم عربي واضح","k":سعرات,"p":بروتين,"c":كارب,"f":دهون,"note":"ملاحظة قصيرة عن الحالة (نيء/مطبوخ) ومصدر التقدير"}`);
+      $('#nfN').value=j.name||n;$('#nfK').value=r1(j.k);$('#nfP').value=r1(j.p);$('#nfC').value=r1(j.c);$('#nfF').value=r1(j.f);$('#nfNote').textContent=j.note||'';
+    }catch(err){toast(errMsg(err))}b.disabled=false;b.textContent='قدّر القيم بالذكاء'};
+  p.querySelector('#nfSave').onclick=()=>{const f={n:$('#nfN').value.trim(),k:+$('#nfK').value||0,p:+$('#nfP').value||0,c:+$('#nfC').value||0,f:+$('#nfF').value||0,u:[]};
+    if(!f.n)return toast('اكتب اسم الطعام');S.foods=[f,...S.foods.filter(x=>norm(x.n)!==norm(f.n))];saveFoods();close(2);toast('انضاف لقاعدة البيانات');renderFoodsList();cb&&cb(f)};
+}
+
+/* ---------- محرر الوصفات ---------- */
+function openEditor(src){
+  const E=src?JSON.parse(JSON.stringify(src)):{id:newId(),name:'',serv:1,min:'',tool:'مقلاة',alt:'',steps:[],ings:[]};
+  const p=open(1,`${head(src&&src.name?'تعديل الوصفة':'وصفة جديدة')}
+   <label class="f">اسم الطبخة<input class="in" id="eN" value="${esc(E.name)}" placeholder="مثال: صدر دجاج بالليمون"></label>
+   <div class="grid2" style="margin-top:8px"><label class="f">عدد الحصص<input class="in num" id="eS" type="number" inputmode="numeric" min="1" value="${esc(E.serv)}"></label><label class="f">المدة (دقيقة)<input class="in num" id="eM" type="number" inputmode="numeric" value="${esc(E.min)}"></label>
+   <label class="f">تنطبخ في<select class="in" id="eT">${TOOLS.map(t=>`<option ${t===E.tool?'selected':''}>${t}</option>`).join('')}${E.tool&&!TOOLS.includes(E.tool)?`<option selected>${esc(E.tool)}</option>`:''}</select></label>
+   <label class="f">البديل<input class="in" id="eA" value="${esc(E.alt)}" placeholder="مثال: بدل المايكرويف قلاية هوائية 180° ٨ دقائق"></label></div>
+   <h3 style="margin-top:16px">المكونات</h3><div class="ings" id="eI"></div><div id="eTot" class="macs" style="margin:8px 0"></div>
+   <div id="ePick"></div><div id="eQty"></div>
+   <h3 style="margin-top:16px">طريقة التحضير</h3><p class="note">كل خطوة في سطر.</p>
+   <textarea class="in" id="eSt" placeholder="١. تبّل الدجاج…">${esc((E.steps||[]).join('\n'))}</textarea>
+   <div class="row" style="margin-top:12px"><button class="btn ai needai" id="eAI">اكتب الطريقة بالذكاء</button><button class="btn pri" id="eSave" style="flex:1">احفظ الوصفة</button></div>`);
+  const drawI=()=>{p.querySelector('#eI').innerHTML=E.ings.length?E.ings.map((i,x)=>`<div class="it"><div class="t"><b>${esc(i.n)} · ${r0(i.g)}ق</b><div class="macs">${macHTML(i)}</div></div><button class="x" data-x="${x}" aria-label="حذف">×</button></div>`).join(''):'<p class="note">ابحث تحت وأضف المكونات بالقرامات، ونحسب لك القيم تلقائياً.</p>';
+    const t=sum(E.ings),s=Math.max(1,+p.querySelector('#eS').value||1);p.querySelector('#eTot').innerHTML=E.ings.length?`<b style="width:100%">للحصة الواحدة:</b>${macHTML({k:t.k/s,p:t.p/s,c:t.c/s,f:t.f/s})}`:''};
+  p.querySelector('#eI').onclick=e=>{const b=e.target.closest('[data-x]');if(b){E.ings.splice(+b.dataset.x,1);drawI()}};
+  p.querySelector('#eS').oninput=drawI;
+  picker(p.querySelector('#ePick'),f=>qty(p.querySelector('#eQty'),f,g=>{E.ings.push({n:f.n,g,...scale(f,g)});p.querySelector('#eQty').innerHTML='';drawI()},'أضف للوصفة'));
+  drawI();
+  p.querySelector('#eAI').onclick=async e=>{const b=e.currentTarget,name=p.querySelector('#eN').value.trim();if(!name&&!E.ings.length)return toast('اكتب اسم الطبخة أو أضف مكونات');
+    b.disabled=true;b.innerHTML='<span class="spin"></span> أكتب…';
+    try{const j=await askJSON(`أنت شيف صحي. اكتب طريقة تحضير "${name||'طبخة'}" بالمكونات: ${E.ings.map(i=>i.n+' '+r0(i.g)+'ق').join('، ')||'غير محددة'}. ركّز على طريقة صحية (أقل زيت). أعد JSON فقط: {"minutes":عدد,"tool":"واحد من: ${TOOLS.join('، ')}","alt":"البديل لو ما عنده هالأداة مع الحرارة والمدة","steps":["خطوة واضحة بالعربي فيها الحرارة والمدة"]}`);
+      if(j.steps)p.querySelector('#eSt').value=j.steps.join('\n');if(j.minutes)p.querySelector('#eM').value=j.minutes;if(j.alt)p.querySelector('#eA').value=j.alt;
+      if(j.tool){const s=p.querySelector('#eT');if(![...s.options].some(o=>o.value===j.tool))s.add(new Option(j.tool));s.value=j.tool}
+    }catch(err){toast(errMsg(err))}b.disabled=false;b.textContent='اكتب الطريقة بالذكاء'};
+  p.querySelector('#eSave').onclick=()=>{E.name=p.querySelector('#eN').value.trim();if(!E.name)return toast('اكتب اسم الطبخة');
+    E.serv=Math.max(1,+p.querySelector('#eS').value||1);E.min=+p.querySelector('#eM').value||'';E.tool=p.querySelector('#eT').value;E.alt=p.querySelector('#eA').value.trim();
+    E.steps=p.querySelector('#eSt').value.split('\n').map(s=>s.trim()).filter(Boolean);E.ts=E.ts||Date.now();saveRecipe(E);close(1);toast('انحفظت الوصفة');};
+}
+
+/* ---------- تفاصيل وصفة ---------- */
+function recipeHTML(r){const {t,s}=totals(r);
+  return `<div class="macs">${macHTML(s)}</div><p class="note" style="margin:6px 0 0">للحصة الواحدة${r.serv>1?` · الوصفة كاملة ${r0(t.k)} سعرة (${esc(r.serv)} حصص)`:''}</p>
+  <div class="tools"><div><small>المدة</small><b>${r.min?esc(r.min)+' دقيقة':'—'}</b></div><div><small>تنطبخ في</small><b>${esc(r.tool||'—')}</b></div><div><small>البديل</small><b>${esc(r.alt||'—')}</b></div></div>
+  <h3>المكونات</h3><div class="ings">${(r.ings||[]).map(i=>`<div class="it"><div class="t"><b>${esc(i.n)}</b><span class="note">${r0(i.k)} سعرة · ${r1(i.p)}ق بروتين</span></div><b style="white-space:nowrap">${r0(i.g)} ق</b></div>`).join('')}</div>
+  <h3 style="margin-top:12px">الطريقة</h3>${(r.steps||[]).length?`<ol class="steps">${r.steps.map(x=>`<li>${esc(x.replace(/^[\d٠-٩]+[.\-)]\s*/,''))}</li>`).join('')}</ol>`:'<p class="note">ما فيه خطوات مكتوبة.</p>'}`}
+function openRecipe(id){const r=S.recipes['r_'+id];if(!r)return;
+  const p=open(1,`${head(esc(r.name))}<div class="chips">${badges(r).map(b=>`<span class="badge">${b}</span>`).join('')}</div>${recipeHTML(r)}
+  <div class="row" style="margin-top:14px"><button class="btn pri" id="rLog" style="flex:1">سجّلها في يومي</button><button class="btn ai needai" id="rAsk">اسأل الشيف عنها</button></div>
+  <div class="row" style="margin-top:8px"><button class="btn sm" id="rEd">تعديل</button><button class="btn sm" id="rDel" style="color:var(--P)">حذف</button></div>`);
+  p.querySelector('#rLog').onclick=()=>logRecipe(r);
+  p.querySelector('#rAsk').onclick=()=>{close(1);chatCtx=r;go('chat');$('#chatIn').value=`عندي سؤال عن «${r.name}»: `;$('#chatIn').focus()};
+  p.querySelector('#rEd').onclick=()=>openEditor(r);
+  p.querySelector('#rDel').onclick=e=>{const b=e.currentTarget;if(b.dataset.ok){delRecipe(r.id);close(1);toast('انحذفت')}else{b.dataset.ok=1;b.textContent='متأكد؟ اضغط مرة ثانية'}};
+}
+function logRecipe(r){const {s}=totals(r);
+  const p=open(2,`${head('سجّل: '+esc(r.name))}<div class="grid2"><label class="f">كم حصة<input class="in num" id="lS" type="number" inputmode="decimal" value="1" step="0.25" min="0"></label><label class="f">الوجبة<select class="in" id="lM">${MEALS.map(m=>`<option ${m===mealNow()?'selected':''}>${m}</option>`).join('')}</select></label></div><div class="macs" id="lO" style="margin:10px 0"></div><button class="btn pri" id="lGo">سجّل في ${dayLabel(curDay)}</button>`);
+  const q=p.querySelector('#lS'),upd=()=>{const n=+q.value||0;p.querySelector('#lO').innerHTML=macHTML({k:s.k*n,p:s.p*n,c:s.c*n,f:s.f*n})};q.oninput=upd;upd();
+  p.querySelector('#lGo').onclick=()=>{const n=+q.value||0;if(!n)return;addEntry({name:r.name,meal:p.querySelector('#lM').value,sv:n,k:s.k*n,p:s.p*n,c:s.c*n,f:s.f*n});close(2);close(1)}}
+function addEntry(e){const it={id:newId(),ts:Date.now(),...e};for(const k of['k','p','c','f'])it[k]=r1(it[k]);setDay(curDay,[...(S.days[curDay]||[]),it]);toast('انسجّل')}
+
+/* ---------- نافذة التسجيل ---------- */
+function openLog(){
+  const p=open(1,`${head('سجّل أكل')}<div class="seg" id="lg"><button data-t="r" class="on">من وصفاتي</button><button data-t="g">بالقرامات</button><button data-t="q">سريع</button></div>
+  <label class="f" style="margin-bottom:10px">الوجبة<select class="in" id="lgM">${MEALS.map(m=>`<option ${m===mealNow()?'selected':''}>${m}</option>`).join('')}</select></label><div id="lgB"></div>`);
+  const meal=()=>p.querySelector('#lgM').value,B=p.querySelector('#lgB');
+  const tab=t=>{p.querySelectorAll('#lg button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+    if(t==='r'){const rs=recipes();B.innerHTML=rs.length?`<input class="in" id="lgQ" placeholder="ابحث…" style="margin-bottom:6px"><div id="lgR"></div>`:'<div class="empty">ما عندك وصفات. أضفها من تبويب «وصفاتي».</div>';
+      const draw=()=>{const q=norm((B.querySelector('#lgQ')||{}).value);B.querySelector('#lgR').innerHTML=rs.filter(r=>!q||norm(r.name).includes(q)).map(r=>`<div class="it"><div class="t"><b>${esc(r.name)}</b><div class="macs">${macHTML(totals(r).s)}</div></div><button class="btn sm pri" data-lr="${esc(r.id)}">+ حصة</button></div>`).join('')};
+      if(rs.length){draw();B.querySelector('#lgQ').oninput=draw;B.querySelector('#lgR').onclick=e=>{const b=e.target.closest('[data-lr]');if(!b)return;const r=S.recipes['r_'+b.dataset.lr],{s}=totals(r);addEntry({name:r.name,meal:meal(),sv:1,...s})}}}
+    else if(t==='g'){B.innerHTML='<div id="lgP"></div><div id="lgQy"></div>';picker(B.querySelector('#lgP'),f=>qty(B.querySelector('#lgQy'),f,g=>{addEntry({name:f.n,meal:meal(),g,...scale(f,g)});B.querySelector('#lgQy').innerHTML=''},'سجّل'))}
+    else{B.innerHTML=`<label class="f">وش أكلت<input class="in" id="qN" placeholder="مثال: قهوة بالحليب"></label><div class="grid4" style="margin-top:8px"><label class="f">سعرات<input class="in num" id="qK" type="number" inputmode="decimal"></label><label class="f">بروتين<input class="in num" id="qP" type="number" inputmode="decimal"></label><label class="f">كارب<input class="in num" id="qC" type="number" inputmode="decimal"></label><label class="f">دهون<input class="in num" id="qF" type="number" inputmode="decimal"></label></div>
+      <div class="row" style="margin-top:10px"><button class="btn ai needai" id="qAI">قدّر بالذكاء</button><button class="btn pri" id="qGo" style="flex:1">سجّل</button></div><p class="note needai">اكتب الوصف (مثل: صحن كبسة متوسط) وخل الذكاء يقدّر القيم.</p>`;
+      B.querySelector('#qAI').onclick=async e=>{const b=e.currentTarget,n=B.querySelector('#qN').value.trim();if(!n)return toast('اكتب وش أكلت');b.disabled=true;b.innerHTML='<span class="spin"></span>';
+        try{const j=await askJSON(`قدّر القيم الغذائية لهذه الوجبة كما وصفها المستخدم: "${n}". اعتمد على أحجام الحصص المعتادة في السعودية وعلى بيانات USDA. أعد JSON فقط: {"k":سعرات,"p":بروتين,"c":كارب,"f":دهون}`);
+          B.querySelector('#qK').value=r0(j.k);B.querySelector('#qP').value=r1(j.p);B.querySelector('#qC').value=r1(j.c);B.querySelector('#qF').value=r1(j.f)}catch(err){toast(errMsg(err))}b.disabled=false;b.textContent='قدّر بالذكاء'};
+      B.querySelector('#qGo').onclick=()=>{const n=B.querySelector('#qN').value.trim(),k=+B.querySelector('#qK').value;if(!n||!k)return toast('اكتب الاسم والسعرات');
+        addEntry({name:n,meal:meal(),k,p:+B.querySelector('#qP').value||0,c:+B.querySelector('#qC').value||0,f:+B.querySelector('#qF').value||0});close(1)}}};
+  p.querySelector('#lg').onclick=e=>{const b=e.target.closest('button');if(b)tab(b.dataset.t)};tab(recipes().length?'r':'g');
+}
+
+/* ---------- الحاسبة الجانبية ---------- */
+function openCalc(){const p=open(1,`${head('حاسبة القيم')}<p class="note">اختر الطعام واكتب الكمية بالقرام أو بالحبة، وتطلع لك السعرات والبروتين والكارب والدهون.</p><div id="cP"></div><div id="cQ"></div>`);
+  picker(p.querySelector('#cP'),f=>qty(p.querySelector('#cQ'),f,g=>{addEntry({name:f.n,meal:mealNow(),g,...scale(f,g)})},'سجّلها في يومي'))}
+
+/* ---------- الذكاء ---------- */
+async function askJSON(prompt,extra={}){if(!AI)throw{message:'المساعد الذكي غير مفعّل'};return await AI.json(prompt,{modelTier:'default',...extra})}
+const foodNames=()=>allFoods().map(f=>f.n).join('، ');
+function normMeal(m){const ings=(m.ings||[]).map(i=>{const g=+i.g||0;return ingFrom(i.n,g)||{n:String(i.n||''),g,k:+i.k||0,p:+i.p||0,c:+i.c||0,f:+i.f||0}}).filter(i=>i.n);
+  return{id:newId(),name:String(m.name||'طبخة'),desc:String(m.desc||''),serv:Math.max(1,+m.servings||1),min:+m.minutes||'',tool:String(m.tool||''),alt:String(m.alt||''),steps:(m.steps||[]).map(String),ings,missing:(m.missing||[]).map(String),subs:(m.subs||[]).map(String),src:'ai'}}
+const MEAL_SCHEMA=`{"meals":[{"name":"اسم الطبخة","desc":"جملة قصيرة ليش هي صحية","servings":1,"minutes":20,"tool":"واحد من: ${TOOLS.join('، ')}","alt":"البديل لو ما عنده الأداة (مثلاً بدل المايكرويف قلاية هوائية مع الحرارة والمدة)","ings":[{"n":"اسم المكوّن","g":قرامات,"k":سعرات للكمية,"p":بروتين,"c":كارب,"f":دهون}],"steps":["خطوات واضحة فيها الحرارة والمدة"],"missing":["مكونات ناقصة عند المستخدم"],"subs":["بديل لكل ناقص"]}]}`;
+let aiMeals=[];
+function renderAI(title){const o=$('#aiOut');if(!aiMeals.length){o.innerHTML='';return}
+  o.innerHTML=`<h2 style="margin:6px 0 10px">${title}</h2>`+aiMeals.map((m,x)=>{const {s}=totals(m);return `<div class="card"><h3>${esc(m.name)}</h3><p class="note">${esc(m.desc)}</p><div class="macs">${macHTML(s)}</div>
+   ${m.missing.length?`<p style="margin:10px 0 0"><b>ناقصك:</b> ${esc(m.missing.join('، '))}</p>`:''}${m.subs.length?`<p class="note" style="margin:2px 0 0"><b>البدائل:</b> ${esc(m.subs.join(' · '))}</p>`:''}
+   <details><summary>المكونات والطريقة</summary>${recipeHTML(m)}</details>
+   <div class="row"><button class="btn pri sm" data-sv="${x}">احفظ في وصفاتي</button><button class="btn sm" data-lg="${x}">سجّلها في يومي</button></div></div>`}).join('')+`<p class="note">القيم محسوبة من قاعدة البيانات للمكونات المعروفة، وتقديرية للباقي.</p>`}
+$('#aiOut').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.sv){const m=aiMeals[+b.dataset.sv];const {missing,subs,desc,...r}=m;r.ts=Date.now();saveRecipe(r);b.textContent='انحفظت';b.disabled=true}
+  if(b.dataset.lg){logRecipe(aiMeals[+b.dataset.lg])}};
+async function runAI(btn,prompt,title,extra){if(btn.disabled)return;const t=btn.textContent;btn.disabled=true;btn.innerHTML='<span class="spin"></span> أفكر…';$('#aiOut').innerHTML='<div class="card empty"><span class="spin"></span> الشيف يجهز لك اقتراحات…</div>';
+  try{const j=await askJSON(prompt,extra);if(Array.isArray(j.seen)&&j.seen.length){$('#have').value=j.seen.map(String).join('، ');drawHave();matchMine();const t=$('#photoBox .t');if(t)t.innerHTML='<b>شفت عندك:</b> '+esc(j.seen.join('، '))}aiMeals=(j.meals||[]).map(normMeal);renderAI(title);if(!aiMeals.length)$('#aiOut').innerHTML='<div class="card empty">ما طلع شي، جرّب تكتب مكونات أكثر.</div>'}
+  catch(err){$('#aiOut').innerHTML=`<div class="card empty">${esc(errMsg(err))}</div>`}btn.disabled=false;btn.textContent=t}
+const remaining=()=>r0(S.goal.k-sum(S.days[today()]||[]).k);
+
+/* ---------- عندي إيش ---------- */
+const haveList=()=>$('#have').value.split(/[،,\n]+/).map(s=>s.trim()).filter(Boolean);
+function matchMine(){const have=haveList().map(norm),out=$('#mineMatch');if(!have.length){out.innerHTML='';return}
+  const res=recipes().map(r=>{const need=(r.ings||[]).filter(i=>!PANTRY.some(x=>norm(i.n).includes(norm(x))));
+    const miss=need.filter(i=>!have.some(h=>norm(i.n).includes(h)||h.includes(norm(i.n).split(' ')[0])));
+    return{r,need:need.length,miss}}).filter(x=>x.need&&x.miss.length<=Math.max(1,Math.floor(x.need/2))).sort((a,b)=>a.miss.length-b.miss.length).slice(0,5);
+  out.innerHTML=res.length?`<div class="card"><h3>من وصفاتك تقدر تسوي</h3>${res.map(x=>`<div class="it"><div class="t"><b>${esc(x.r.name)}</b><span class="note">${x.miss.length?'ناقصك: '+esc(x.miss.map(i=>i.n).join('، ')):'عندك كل شي'}</span></div><button class="btn sm" data-r="${esc(x.r.id)}">افتح</button></div>`).join('')}</div>`:''}
+$('#mineMatch').onclick=e=>{const b=e.target.closest('[data-r]');if(b)openRecipe(b.dataset.r)};
+const COMMON=["دجاج","بيض","رز","طماطم","بصل","ثوم","تونة","زبادي","بطاطس","خبز","جبن","لحم مفروم","معكرونة","خيار","فلفل رومي","شوفان","عدس","حمص"];
+function drawHave(){const h=haveList().map(norm);$('#haveChips').innerHTML=COMMON.map(c=>`<button class="chip ${h.includes(norm(c))?'on':''}" data-c="${c}">${c}</button>`).join('')}
+$('#haveChips').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;let l=haveList();const c=b.dataset.c;l=l.some(x=>norm(x)===norm(c))?l.filter(x=>norm(x)!==norm(c)):[...l,c];$('#have').value=l.join('، ');drawHave();matchMine()};
+$('#have').oninput=()=>{drawHave();matchMine()};
+$('#suggest').onclick=e=>{const h=haveList();if(!h.length)return toast('اكتب وش عندك من مكونات');matchMine();
+  if(!AI){if(!$('#mineMatch').innerHTML)toast('ما لقيت وصفة من وصفاتك تناسب هالمكونات');return}
+  runAI(e.currentTarget,`أنت شيف وأخصائي تغذية. المستخدم عنده: ${h.join('، ')} (افترض وجود الملح والبهارات والزيت والماء). اقترح 3 وجبات صحية ولذيذة: بروتين عالي، سعرات معتدلة، طبخ صحي بأقل زيت. يجوز أن ينقص مكوّن أو اثنين بسيطين، واذكر لكل ناقص بديلاً. باقي للمستخدم اليوم تقريباً ${remaining()} سعرة. استخدم أسماء المكونات من هذه القائمة متى أمكن (حتى نحسب القيم بدقة): ${foodNames()}. القيم الغذائية لكل مكوّن حسب كميته بالاعتماد على USDA. أعد JSON فقط بهذا الشكل: ${MEAL_SCHEMA}`,'اقتراحات الشيف')};
+$('#rndAI').onclick=e=>{const h=haveList(),mine=recipes().slice(0,8).map(r=>r.name);
+  runAI(e.currentTarget,`أنت شيف صحي. اقترح وجبة صحية واحدة عشوائية ومميزة (اختر نوعها عشوائياً: مطبخ عربي، آسيوي، متوسطي، مكسيكي...) مناسبة لـ ${mealNow()}، بروتين عالي وسعرات معتدلة (باقي للمستخدم اليوم ${remaining()} سعرة). ${h.length?'حاول تستخدم مما عنده: '+h.join('، ')+'.':''} ${mine.length?'لا تكرر هذه الوصفات اللي عنده: '+mine.join('، ')+'.':''} رقم عشوائي للتنويع: ${Math.floor(Math.random()*1e6)}. استخدم أسماء المكونات من هذه القائمة متى أمكن: ${foodNames()}. أعد JSON فقط بهذا الشكل: ${MEAL_SCHEMA}`,'وجبة عشوائية لك')};
+/* تصوير المكونات */
+function shrink(file){return new Promise((res,rej)=>{const url=URL.createObjectURL(file),img=new Image();
+  img.onload=()=>{const M=1280,sc=Math.min(1,M/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);c.toBlob(b=>b?res({b,url}):rej({message:'تعذّرت قراءة الصورة'}),'image/jpeg',.82)};
+  img.onerror=()=>rej({message:'الصورة ما انفتحت، جرّب صورة JPG أو PNG'});img.src=url})}
+$('#snap').onchange=async e=>{const file=e.target.files&&e.target.files[0];e.target.value='';if(!file)return;
+  if(!AI)return toast('المساعد الذكي غير مفعّل');
+  try{if(AI.limits){const l=await AI.limits();if(l&&l.images===false)return toast('قراءة الصور غير متاحة حالياً')}}catch(err){}
+  let img;try{img=await shrink(file)}catch(err){return toast(errMsg(err))}
+  $('#photoBox').innerHTML=`<div class="photo"><img src="${img.url}" alt="صورتك"><div class="t"><span class="spin"></span> أشوف وش عندك…</div></div>`;
+  const extra=$('#have').value.trim();
+  runAI($('#suggest'),`أنت شيف وأخصائي تغذية. هذه صورة من مطبخ المستخدم (ثلاجة أو رف أو طاولة). أولاً حدّد كل المكونات الغذائية اللي تقدر تشوفها بوضوح بأسماء عربية بسيطة (لا تخمّن أشياء مو ظاهرة). ${extra?'المستخدم كتب إن عنده كمان: '+extra+'.':''} بعدين اقترح 3 وجبات صحية ولذيذة منها: بروتين عالي، سعرات معتدلة، طبخ صحي بأقل زيت. افترض وجود الملح والبهارات والزيت والماء. يجوز أن ينقص مكوّن أو اثنين بسيطين، واذكر لكل ناقص بديلاً. باقي للمستخدم اليوم تقريباً ${remaining()} سعرة. استخدم أسماء المكونات من هذه القائمة متى أمكن: ${foodNames()}. القيم الغذائية لكل مكوّن حسب كميته بالاعتماد على USDA. أعد JSON فقط بهذا الشكل، مع حقل "seen" لقائمة المكونات اللي شفتها: {"seen":["مكوّن"],${MEAL_SCHEMA.slice(1)}`,'طبخات من صورتك',{images:[img.b]})
+    .then(()=>{const t=$('#photoBox .t');if(t&&t.querySelector('.spin'))t.textContent='ما قدرت أحدد المكونات، جرّب صورة أوضح.'});
+};
+function randomMine(){const rs=recipes();if(!rs.length){toast('ما عندك وصفات، جرّب «فاجئني» في تبويب عندي إيش');go('fridge');return}
+  const left=S.goal.k-sum(S.days[curDay]||[]).k,fit=rs.filter(r=>totals(r).s.k<=Math.max(left,250));const pool=fit.length?fit:rs;openRecipe(pool[Math.floor(Math.random()*pool.length)].id)}
+
+/* ---------- الشات ---------- */
+let msgs=[],chatCtx=null,chatBusy=false;
+const QQ=["وش بديل المايكرويف؟","كم أطبخ صدر الدجاج بالقلاية الهوائية؟","كيف أخلي الرز صحي أكثر؟","سناك عالي البروتين أقل من 200 سعرة"];
+$('#quickQ').innerHTML=QQ.map(q=>`<button class="chip" data-q="${esc(q)}">${esc(q)}</button>`).join('');
+$('#quickQ').onclick=e=>{const b=e.target.closest('[data-q]');if(b)sendChat(b.dataset.q)};
+function drawChat(){$('#chat').innerHTML=msgs.length?'':'<div class="empty">اسألني أي شي عن الطبخ: المدد، الحرارة، البدائل، أو كيف تخلي طبختك صحية.</div>';
+  for(const m of msgs){const d=document.createElement('div');d.className='msg '+(m.role==='user'?'u':'a');d.textContent=m.content||'…';$('#chat').appendChild(d);m.el=d}}
+async function sendChat(text){text=text.trim();if(!text||chatBusy)return;if(!AI){toast('المساعد الذكي غير مفعّل');return}
+  chatBusy=true;msgs.push({role:'user',content:text});const a={role:'assistant',content:''};msgs.push(a);drawChat();a.el.innerHTML='<span class="spin"></span>';
+  const ctx=`أنت "الشيف"، مساعد طبخ وتغذية صحية ودود، ترد باللهجة السعودية البسيطة وباختصار وبنقاط عملية (الحرارة، المدة، الأداة، والبديل مثل القلاية الهوائية بدل المايكرويف أو الفرن). شجّع الخيارات الصحية. هدف المستخدم اليومي ${S.goal.k} سعرة، باقي له اليوم ${remaining()} سعرة. وصفاته: ${recipes().slice(0,15).map(r=>r.name).join('، ')||'لا يوجد'}.${chatCtx?`\nيسأل الآن عن وصفته: ${JSON.stringify({اسم:chatCtx.name,مكونات:(chatCtx.ings||[]).map(i=>i.n+' '+r0(i.g)+'ق'),خطوات:chatCtx.steps,أداة:chatCtx.tool,مدة:chatCtx.min})}`:''}\n\n`;
+  const conv=msgs.slice(0,-1).map((m,i)=>({role:m.role,content:i===0?ctx+m.content:m.content}));
+  try{const r=await AI(conv,{cache:false,onText:({text})=>{a.content=text;a.el.textContent=text;window.scrollTo(0,document.body.scrollHeight)}});a.content=r.text;a.el.textContent=r.text}
+  catch(err){a.content=errMsg(err);a.el.textContent=a.content}chatBusy=false;window.scrollTo(0,document.body.scrollHeight)}
+$('#chatForm').onsubmit=e=>{e.preventDefault();const v=$('#chatIn').value;$('#chatIn').value='';sendChat(v)};
+$('#chatClear').onclick=()=>{msgs=[];chatCtx=null;drawChat()};
+
+/* ---------- حاسبة الاحتياج ---------- */
+let sex='m',gmode='keep',calcRes=null;
+function seg(id,cb){$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;$(id).querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));cb(b.dataset.v);tdee()}}
+seg('#sex',v=>sex=v);seg('#goalSeg',v=>gmode=v);
+function tdee(){const a=+$('#age').value,w=+$('#wt').value,h=+$('#ht').value,act=+$('#act').value;if(!a||!w||!h){$('#tdee').textContent='—';return}
+  const bmr=10*w+6.25*h-5*a+(sex==='m'?5:-161),t=bmr*act,k=Math.round((gmode==='lose'?t-500:gmode==='gain'?t+300:t)/10)*10;
+  const p=Math.round(w*(gmode==='keep'?1.8:2)),f=Math.round(k*.25/9),c=Math.max(0,Math.round((k-p*4-f*9)/4));
+  calcRes={k,p,c,f};$('#tdee').textContent=k+' سعرة/يوم';$('#tdeeM').innerHTML=macHTML(calcRes)+`<span class="m">الحرق الأساسي ${r0(bmr)}</span><span class="m">الاحتياج للثبات ${r0(t)}</span>`}
+for(const id of['#age','#wt','#ht','#act'])$(id).addEventListener('input',tdee);
+$('#useGoal').onclick=()=>{if(!calcRes)return;S.goal={...calcRes};S.body={sex,age:+$('#age').value,wt:+$('#wt').value,ht:+$('#ht').value,act:+$('#act').value,mode:gmode};saveProfile();fillGoal();render();toast('صار هدفك '+calcRes.k+' سعرة')};
+function fillGoal(){$('#gk').value=r0(S.goal.k);$('#gp').value=r0(S.goal.p);$('#gc').value=r0(S.goal.c);$('#gf').value=r0(S.goal.f)}
+$('#saveGoal').onclick=()=>{S.goal={k:+$('#gk').value||2000,p:+$('#gp').value||0,c:+$('#gc').value||0,f:+$('#gf').value||0};saveProfile();render();toast('انحفظ الهدف')};
+function fillBody(){const b=S.body;if(!b)return;$('#age').value=b.age;$('#wt').value=b.wt;$('#ht').value=b.ht;$('#act').value=b.act;sex=b.sex;gmode=b.mode||'keep';
+  $('#sex').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.v===sex));$('#goalSeg').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.v===gmode))}
+function renderFoodsList(){$('#dbInfo').textContent=`${BASE.length} طعام أساسي (قيم USDA FoodData Central لكل 100 قرام) + ${S.foods.length} أضفتها أنت. كل ما تضيف طعام جديد ينحفظ هنا ويصير متاح بالبحث.`;
+  const q=$('#fq').value.trim(),l=q?searchFoods(q,20):S.foods.slice(0,20);
+  $('#flist').innerHTML=l.map(f=>`<div class="it"><div class="t"><b>${esc(f.n)}${f.b?'':' <span class="badge">مضاف</span>'}</b><div class="macs">${macHTML(f)}</div></div>${f.b?'':`<button class="x" data-df="${esc(f.n)}" aria-label="حذف">×</button>`}</div>`).join('')+(q?`<button class="btn sm" id="fAdd" style="margin-top:8px">+ أضف «${esc(q)}»</button>`:S.foods.length?'':'<p class="note">ابحث لتشوف القيم، أو أضف طعامك الخاص.</p>')}
+$('#fq').oninput=renderFoodsList;
+$('#flist').onclick=e=>{const d=e.target.closest('[data-df]');if(d){S.foods=S.foods.filter(f=>f.n!==d.dataset.df);saveFoods();renderFoodsList()}if(e.target.id==='fAdd')openNewFood($('#fq').value.trim())};
+
+/* ---------- التنقل والأحداث ---------- */
+const VIEWS=['today','recipes','fridge','chat','calc'];
+function go(v){if(!VIEWS.includes(v))v='today';view=v;VIEWS.forEach(x=>$('#v-'+x).classList.toggle('on',x===v));$('#tabs').querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.v===v));
+  $('.top').style.display=v==='today'?'':'none';if(location.hash!=='#'+v)history.replaceState(null,'','#'+v);window.scrollTo(0,0)}
+$('#tabs').onclick=e=>{const t=e.target.closest('.tab');if(t)go(t.dataset.v)};
+addEventListener('hashchange',()=>go(location.hash.slice(1)));
+$('#dPrev').onclick=()=>{curDay=shift(curDay,-1);render()};$('#dNext').onclick=()=>{curDay=shift(curDay,1);render()};
+$('#addLog').onclick=openLog;$('#rndMine').onclick=randomMine;$('#fab').onclick=openCalc;$('#newRec').onclick=()=>openEditor(null);
+$('#log').onclick=e=>{const b=e.target.closest('[data-del]');if(b)setDay(curDay,(S.days[curDay]||[]).filter(i=>i.id!==b.dataset.del))};
+$('#rq').oninput=renderRecipes;
+$('#rf').onclick=e=>{const b=e.target.closest('[data-f]');if(b){rFilter=b.dataset.f;renderRecipes()}};
+$('#rlist').onclick=e=>{const c=e.target.closest('[data-r]');if(c)return openRecipe(c.dataset.r);
+  if(e.target.id==='seed'){let t=Date.now();for(const s of STARTERS){const ings=s.ings.map(([n,g])=>ingFrom(n,g)).filter(Boolean);saveRecipe({id:newId(),name:s.name,serv:s.serv,min:s.min,tool:s.tool,alt:s.alt,steps:s.steps,ings,ts:t--})}toast('انضافت ٤ وصفات')}};
+addEventListener('keydown',e=>{if(e.key==='Escape'){close(2);close(1)}});
+
+/* ---------- الذكاء (عبر دالة Supabase اسمها chef) ---------- */
+const b64=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(b)});
+function makeAI(){if(!CFG.AI_ENABLED||!SB)return null;
+  const call=async(messages,images)=>{const imgs=images?await Promise.all(images.map(b64)):[];
+    const {data,error}=await SB.functions.invoke('chef',{body:{messages,images:imgs}});
+    if(error)throw{message:'تعذّر الاتصال بالمساعد'};if(data&&data.error)throw{message:data.error};return(data&&data.text)||''};
+  const f=async(input,opts={})=>{const msgs=typeof input==='string'?[{role:'user',content:input}]:input;const text=await call(msgs,opts.images);if(opts.onText)opts.onText({text});return{text}};
+  f.json=async(prompt,opts={})=>{const {text}=await f(prompt+'\n\nأعد JSON صالح فقط، بدون أي كلام قبله أو بعده.',opts);const m=text.match(/\{[\s\S]*\}/);
+    if(!m)throw{message:'الرد ما كان واضح، جرّب مرة ثانية'};try{return JSON.parse(m[0])}catch(e){throw{message:'الرد ما كان واضح، جرّب مرة ثانية'}}};
+  f.limits=async()=>({images:true});return f}
+
+/* ---------- تسجيل الدخول والتشغيل ---------- */
+let signup=false;
+const aMsg=t=>{$('#aMsg').textContent=t};
+const AERR={'Invalid login credentials':'الإيميل أو كلمة المرور غلط','Email not confirmed':'أكّد إيميلك أول من الرسالة اللي وصلتك','User already registered':'هذا الإيميل مسجّل، سجّل دخول','Signups not allowed for this instance':'التسجيل مقفل، هذا التطبيق خاص'};
+$('#aSw').onclick=()=>{signup=!signup;$('#aGo').textContent=signup?'سوّ الحساب':'دخول';$('#aSw').textContent=signup?'عندك حساب؟ سجّل دخول':'ما عندك حساب؟ سوّ حساب جديد';$('#aP').autocomplete=signup?'new-password':'current-password';aMsg('')};
+$('#authF').onsubmit=async e=>{e.preventDefault();if(!SB)return;const email=$('#aE').value.trim(),password=$('#aP').value;
+  if(!email||password.length<6)return aMsg('اكتب الإيميل وكلمة مرور ٦ أحرف أو أكثر');
+  const b=$('#aGo');b.disabled=true;aMsg('');
+  const {data,error}=signup?await SB.auth.signUp({email,password}):await SB.auth.signInWithPassword({email,password});
+  b.disabled=false;
+  if(error)return aMsg(AERR[error.message]||error.message);
+  if(signup&&!data.session)aMsg('وصلك إيميل تأكيد، افتحه وبعدين سجّل دخول')};
+function startApp(){Object.assign(S,{goal:{k:2000,p:140,c:200,f:65},body:null,foods:[],recipes:{},days:{}});
+  loadLocal();AI=makeAI();document.body.classList.toggle('noai',!AI);$('#who').textContent='مسجّل باسم: '+(USER.email||'');
+  $('#auth').classList.remove('on');fillGoal();fillBody();tdee();drawHave();drawChat();go(location.hash.slice(1));render();pull()}
+$('#logout').onclick=async()=>{await SB.auth.signOut()};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pull()});
+document.body.classList.add('noai');go(location.hash.slice(1));
+if(!CFG.SUPABASE_URL||!window.supabase){aMsg('التطبيق ما انربط بقاعدة البيانات للحين: عبّ ملف config.js');$('#aGo').disabled=true}
+else{SB=supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY);
+  SB.auth.onAuthStateChange((ev,session)=>{const u=session&&session.user;
+    if(u){if(!USER||USER.id!==u.id){USER=u;setTimeout(startApp,0)}}
+    else if(USER||ev==='INITIAL_SESSION'){USER=null;$('#auth').classList.add('on')}})}
+}
+</script>
+</body>
+</html>
